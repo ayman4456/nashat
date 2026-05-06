@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة أثر للنشاط الطلابي</title>
+    <!-- استيراد خط تجوال العربي -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* المتغيرات الأساسية للتصميم */
+        :root {
+            --primary-color: #0b5e4f; /* لون أخضر رسمي */
+            --secondary-color: #14907a;
+            --accent-color: #d4af37; /* لون ذهبي */
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-light: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+            --transition: all 0.3s ease;
+            --border-radius: 12px;
+        }
+
+        /* إعادة تعيين الأنماط */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* أولًا: الترويسة */
+        .main-header {
+            background-color: var(--card-bg);
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid var(--accent-color);
+        }
+        .header-content { display: flex; justify-content: space-between; align-items: center; }
+        .header-text { text-align: center; flex-grow: 1; }
+        .header-text h3 { font-size: 1.1rem; color: var(--text-light); font-weight: 500; }
+        .header-text h1 { font-size: 2.2rem; color: var(--primary-color); margin: 10px 0; font-weight: 800; }
+        .header-text p { color: var(--secondary-color); font-size: 1.1rem; }
+        .logo-wrapper { width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; }
+        .logo-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .logo-placeholder {
+            width: 100px; height: 100px; background-color: #f0f0f0; border: 2px dashed var(--border-color);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: #999; font-size: 0.9rem; text-align: center; padding: 10px;
+        }
+
+        /* التنبيهات */
+        .alerts-bell { position: relative; cursor: pointer; font-size: 1.8rem; margin-left: 20px; transition: var(--transition); }
+        .alerts-bell:hover { transform: scale(1.1); }
+        .alerts-count {
+            position: absolute; top: -5px; right: -8px; background: red; color: white;
+            border-radius: 50%; padding: 2px 6px; font-size: 0.8rem; font-weight: bold;
+        }
+        #alerts-container { margin-top: 20px; margin-bottom: 20px; }
+        .alert-card { padding: 15px; border-radius: 8px; margin-bottom: 10px; font-weight: bold; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; }
+        .alert-gold { background-color: #fff3cd; color: #856404; border-right: 5px solid #ffeeba; }
+        .alert-green { background-color: #d4edda; color: #155724; border-right: 5px solid #c3e6cb; }
+        .alert-red { background-color: #f8d7da; color: #721c24; border-right: 5px solid #f5c6cb; }
+
+        /* ثانيًا: قسم البداية Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white; padding: 60px 0; text-align: center; margin-top: 30px;
+            border-radius: var(--border-radius); box-shadow: var(--shadow);
+        }
+        .hero h2 { font-size: 2.5rem; margin-bottom: 20px; color: var(--accent-color); }
+        .hero p { font-size: 1.2rem; max-width: 800px; margin: 0 auto 30px; line-height: 1.8; }
+        .hero-buttons { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .btn { padding: 12px 25px; border-radius: 8px; font-size: 1.1rem; font-weight: 700; cursor: pointer; border: none; transition: var(--transition); }
+        .btn-primary { background-color: var(--accent-color); color: var(--primary-color); }
+        .btn-primary:hover { background-color: #ebd068; }
+        .btn-secondary { background-color: transparent; color: white; border: 2px solid white; }
+        .btn-secondary:hover { background-color: white; color: var(--primary-color); }
+        .btn-outline { background-color: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); }
+        .btn-outline:hover { background-color: var(--primary-color); color: white; }
+
+        /* ثالثًا: بطاقة معلومات المدرسة */
+        .section-title { text-align: center; color: var(--primary-color); font-size: 2rem; margin: 40px 0 20px; position: relative; }
+        .section-title::after { content: ''; display: block; width: 80px; height: 4px; background-color: var(--accent-color); margin: 10px auto 0; border-radius: 2px; }
+        .info-card {
+            background: var(--card-bg); padding: 30px; border-radius: var(--border-radius);
+            box-shadow: var(--shadow); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px; margin-bottom: 40px; border-right: 5px solid var(--primary-color);
+        }
+        .info-item { display: flex; align-items: center; gap: 10px; }
+        .info-item strong { color: var(--primary-color); min-width: 150px; }
+
+        /* رابعًا: لوحة الإنجاز */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .stat-card { background: var(--card-bg); padding: 20px; border-radius: var(--border-radius); text-align: center; box-shadow: var(--shadow); border-bottom: 4px solid var(--secondary-color); transition: var(--transition); }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card h4 { color: var(--text-light); font-size: 1.1rem; margin-bottom: 10px; }
+        .stat-card .number { font-size: 2.5rem; font-weight: 800; color: var(--primary-color); }
+        .progress-container { background: var(--card-bg); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--shadow); margin-bottom: 40px; }
+        .progress-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; }
+        .progress-bar-bg { background-color: #e0e0e0; height: 20px; border-radius: 10px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, var(--secondary-color), var(--primary-color)); height: 100%; width: 0%; transition: width 1s ease-in-out; }
+
+        /* الداشبورد المصغر - الرسوم البيانية */
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .chart-container { background: var(--card-bg); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--shadow); position: relative; height: 350px; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+
+        /* خامسًا: مجالات النشاط */
+        .fields-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .field-card { background: var(--card-bg); padding: 25px; border-radius: var(--border-radius); text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+        .field-icon { font-size: 3rem; margin-bottom: 15px; color: var(--accent-color); }
+        .field-card h3 { color: var(--primary-color); margin-bottom: 10px; }
+        .field-card p { color: var(--text-light); font-size: 0.9rem; margin-bottom: 15px; }
+
+        /* سادسًا: برامج النشاط */
+        .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; justify-content: center; align-items: center; }
+        .filter-btn { padding: 8px 15px; border: 1px solid var(--primary-color); background: white; color: var(--primary-color); border-radius: 20px; cursor: pointer; transition: var(--transition); }
+        .filter-btn.active, .filter-btn:hover { background: var(--primary-color); color: white; }
+        .search-bar { width: 100%; max-width: 500px; margin: 0 auto 20px; display: block; padding: 12px 20px; border: 2px solid var(--border-color); border-radius: 25px; font-size: 1rem; outline: none; }
+        .search-bar:focus { border-color: var(--primary-color); }
+        .programs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .program-card { background: var(--card-bg); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--shadow); border-top: 4px solid var(--primary-color); display: flex; flex-direction: column; }
+        .program-card h3 { color: var(--primary-color); margin-bottom: 15px; font-size: 1.3rem; }
+        .program-details { margin-bottom: 15px; flex-grow: 1; }
+        .program-details p { margin-bottom: 5px; font-size: 0.95rem; }
+        .program-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .program-actions .btn { flex: 1; padding: 8px; font-size: 0.9rem; }
+        .status-badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; background-color: #fff3cd; color: #856404; }
+        .status-badge.completed { background-color: #d4edda; color: #155724; }
+        .semester-badge { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 0.75rem; background: #e0f2f1; color: var(--primary-color); margin-bottom: 10px; }
+
+        /* سابعًا: نموذج تفعيل برنامج */
+        .form-container { background: var(--card-bg); padding: 30px; border-radius: var(--border-radius); box-shadow: var(--shadow); margin-bottom: 40px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { margin-bottom: 8px; font-weight: bold; color: var(--text-main); }
+        .form-control { padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.3s; }
+        .form-control:focus { border-color: var(--primary-color); }
+
+        /* ثامنًا: سجل التفعيلات */
+        .table-responsive { overflow-x: auto; background: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow); margin-bottom: 40px; }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        th, td { padding: 15px; text-align: right; border-bottom: 1px solid var(--border-color); }
+        th { background-color: var(--primary-color); color: white; font-weight: 500; }
+        tr:hover { background-color: #f9f9f9; }
+        .action-btns { display: flex; flex-direction: column; gap: 5px; }
+        .btn-small { padding: 5px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; border: none; color: white; }
+        .btn-delete { background-color: #dc3545; }
+        .btn-print { background-color: #17a2b8; }
+        .btn-complete { background-color: #28a745; color: white; }
+        .btn-edit { background-color: #ffc107; color: #000; }
+        
+        .status-text-planned { color: #6c757d; font-weight: bold; }
+        .status-text-inprogress { color: #007bff; font-weight: bold; }
+        .status-text-completed { color: #28a745; font-weight: bold; }
+        .status-text-overdue { color: #dc3545; font-weight: bold; }
+
+        /* تاسعًا: الطلاب المميزون */
+        .students-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .student-card { background: var(--card-bg); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--shadow); text-align: center; position: relative; overflow: hidden; }
+        .student-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--accent-color); }
+        .student-avatar { width: 80px; height: 80px; background-color: #e9ecef; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--primary-color); border: 3px solid var(--secondary-color); }
+        .student-name { font-size: 1.2rem; color: var(--primary-color); font-weight: bold; margin-bottom: 5px; }
+        .student-badge { display: inline-block; padding: 5px 15px; border-radius: 15px; font-size: 0.85rem; margin-top: 10px; font-weight: bold; }
+        .badge-gold { background: linear-gradient(45deg, #bf953f, #fcf6ba, #b38728, #fbf5b7); color: #000; }
+        .badge-silver { background: linear-gradient(45deg, #8e9eab, #eef2f3); color: #000; }
+        .badge-bronze { background: linear-gradient(45deg, #cd7f32, #f5d7b5); color: #000; }
+        .badge-participant { background: #e0f2f1; color: var(--primary-color); }
+
+        /* عاشرًا: الشواهد والتوثيق */
+        .evidence-section { background: var(--card-bg); padding: 30px; border-radius: var(--border-radius); box-shadow: var(--shadow); margin-bottom: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .evidence-list li { margin-bottom: 10px; padding-right: 25px; position: relative; }
+        .evidence-list li::before { content: '✓'; color: var(--secondary-color); position: absolute; right: 0; font-weight: bold; }
+        .qr-placeholder { width: 150px; height: 150px; border: 2px dashed #ccc; display: flex; align-items: center; justify-content: center; margin: 20px auto; color: #999; }
+
+        /* الحادي عشر: الخطة الزمنية والتبويبات */
+        .tabs { display: flex; justify-content: center; margin-bottom: 20px; gap: 10px; flex-wrap: wrap; }
+        .tab-btn { padding: 12px 25px; border: none; background: #e9ecef; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1.1rem; color: var(--text-light); transition: var(--transition); }
+        .tab-btn.active { background: var(--primary-color); color: white; }
+        .tab-content { display: none; animation: fadeIn 0.5s; }
+        .tab-content.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .timeline { position: relative; max-width: 800px; margin: 0 auto 40px; }
+        .timeline::after { content: ''; position: absolute; width: 4px; background-color: var(--primary-color); top: 0; bottom: 0; right: 50%; margin-right: -2px; }
+        .timeline-item { padding: 10px 40px; position: relative; background-color: inherit; width: 50%; }
+        .timeline-item::after { content: ''; position: absolute; width: 20px; height: 20px; right: -10px; background-color: var(--card-bg); border: 4px solid var(--accent-color); top: 15px; border-radius: 50%; z-index: 1; }
+        .left { left: 0; text-align: left; }
+        .right { left: 50%; }
+        .right::after { left: -10px; }
+        .timeline-content { padding: 20px; background-color: var(--card-bg); position: relative; border-radius: 8px; box-shadow: var(--shadow); }
+        .timeline-content h3 { color: var(--primary-color); font-size: 1.1rem; }
+        .week-event { border-left: 4px solid var(--accent-color); }
+        .week-vacation { border-left: 4px solid #17a2b8; background-color: #f0f8ff; }
+        .week-exam { border-left: 4px solid #6c757d; background-color: #f8f9fa; }
+        .week-date { background: #fff3cd; color: #856404; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-top: 5px; display: inline-block; }
+
+        /* الأيام والمناسبات / التقارير / مركز الملفات */
+        .events-grid, .reports-grid, .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .event-card, .link-card { background: var(--card-bg); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--shadow); border-right: 4px solid var(--accent-color); }
+        .report-btn { padding: 20px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); font-size: 1.1rem; font-weight: bold; color: var(--primary-color); cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--shadow); }
+        .report-btn:hover { background: var(--primary-color); color: white; transform: translateY(-3px); }
+
+        /* قياس الأثر */
+        .impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .impact-card { background: var(--card-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .impact-card label { display: block; margin-bottom: 5px; color: var(--text-light); font-size: 0.9rem; }
+        .impact-card input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+
+        /* التذييل */
+        footer { background-color: var(--primary-color); color: white; text-align: center; padding: 30px 20px; margin-top: 50px; }
+        footer p { margin-bottom: 5px; }
+
+        @media screen and (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 15px; }
+            .evidence-section { grid-template-columns: 1fr; }
+            .timeline::after { right: 31px; }
+            .timeline-item { width: 100%; padding-right: 70px; padding-left: 20px; }
+            .right { left: 0; }
+            .left::after, .right::after { right: 21px; left: auto; }
+            .right { text-align: right; }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: var(--card-bg); margin: 5% auto; padding: 30px; border-radius: var(--border-radius); width: 90%; max-width: 600px; }
+        .close { color: #aaa; float: left; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .alert-success { display: none; background-color: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. الهوية والترويسة -->
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="logo-wrapper">
+                <img src="ministry-logo.png" alt="شعار الوزارة" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="logo-placeholder" style="display: none;">شعار<br>وزارة التعليم</div>
+            </div>
+            <div class="header-text">
+                <h3>وزارة التعليم | الإدارة العامة للتعليم بمنطقة مكة المكرمة</h3>
+                <h3>مدرسة سمرة بن جندب الابتدائية والإمام خلاد لتحفيظ القرآن الكريم</h3>
+                <h1>منصة أثر للنشاط الطلابي</h1>
+                <p>"منصة مدرسية رقمية لتوثيق البرامج، قياس الأثر، وإبراز منجزات الطلاب"</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div onclick="openAdminPrompt()" style="cursor: pointer; font-size: 1.5rem;" title="لوحة التحكم">⚙️</div>
+                <div id="alerts-bell" class="alerts-bell" onclick="document.getElementById('alerts-container').scrollIntoView({behavior: 'smooth'})" title="التنبيهات">
+                    🔔<span id="alerts-count" class="alerts-count">0</span>
+                </div>
+                <div class="logo-wrapper">
+                    <img src="school-logo.png" alt="شعار المدرسة" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="logo-placeholder" style="display: none;">شعار<br>المدرسة/النشاط</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- حاوية تنبيهات التفعيل -->
+        <div id="alerts-container">
+            <!-- سيتم توليد التنبيهات عبر JS -->
+        </div>
+
+        <!-- 2. قسم البداية Hero Section -->
+        <section class="hero">
+            <h2>النشاط الطلابي… أثر يُوثّق، وموهبة تُكتشف</h2>
+            <p>تهدف منصة أثر للنشاط الطلابي إلى تنظيم برامج النشاط المدرسي، متابعة تنفيذ الخطة، توثيق الشواهد، إبراز الطلاب المتميزين، وتحويل الجهود اليومية إلى أثر واضح قابل للقياس.</p>
+            <div class="hero-buttons">
+                <a href="#programs-section" class="btn btn-primary">استعراض البرامج</a>
+                <a href="#activation-section" class="btn btn-secondary">تفعيل برنامج جديد</a>
+                <a href="#dashboard-section" class="btn btn-secondary">عرض مؤشرات الأداء</a>
+            </div>
+        </section>
+
+        <!-- 3. بطاقة معلومات المدرسة -->
+        <h2 class="section-title">بيانات المنصة</h2>
+        <div class="info-card">
+            <div class="info-item"><strong>اسم المنصة:</strong> <span>منصة أثر للنشاط الطلابي</span></div>
+            <div class="info-item"><strong>مدير المدرسة:</strong> <span>يحيى بن محمد الزهراني</span></div>
+            <div class="info-item"><strong>رائد النشاط:</strong> <span>أيمن عبدالحفيظ المغذوي</span></div>
+            <div class="info-item"><strong>مشرف دعم النشاط:</strong> <span>سالم الصبحي</span></div>
+            <div class="info-item"><strong>المرحلة المستهدفة:</strong> <span>الصفوف العليا / المرحلة الابتدائية</span></div>
+            <div class="info-item"><strong>العام الدراسي:</strong> <span>1447هـ</span></div>
+            <div class="info-item"><strong>مجالات النشاط:</strong> <span>5 مجالات رئيسة</span></div>
+        </div>
+
+        <!-- 4. لوحة الإنجاز السريعة -->
+        <h2 class="section-title" id="dashboard-section">لوحة إنجاز منصة أثر</h2>
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h4>البرامج المخطط لها</h4>
+                <div class="number" id="stat-planned">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>البرامج المنفذة</h4>
+                <div class="number" id="stat-executed">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>الطلاب المشاركون</h4>
+                <div class="number" id="stat-students">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>الطلاب المميزون</h4>
+                <div class="number" id="stat-stars">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>الشواهد المرفوعة</h4>
+                <div class="number" id="stat-evidence">0</div>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-header">
+                <span>نسبة الإنجاز العامة للبرامج</span>
+                <span id="progress-text">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-fill" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- 4. مكرر: داشبورد تنفيذ البرامج (الرسوم البيانية) -->
+        <h2 class="section-title">داشبورد تنفيذ البرامج</h2>
+        <div class="charts-grid">
+            <div class="chart-container">
+                <canvas id="donutChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 5. مجالات النشاط الطلابي -->
+        <h2 class="section-title">مجالات النشاط الطلابي</h2>
+        <div class="fields-grid">
+            <div class="field-card">
+                <div class="field-icon">🌍</div>
+                <h3>المواطنة والحياة</h3>
+                <p>برامج تعزز الانتماء وتطور المهارات الحياتية</p>
+                <button class="btn btn-outline" onclick="filterByField('المواطنة والحياة'); document.getElementById('programs-section').scrollIntoView({behavior: 'smooth'})">عرض البرامج</button>
+            </div>
+            <div class="field-card">
+                <div class="field-icon">🎨</div>
+                <h3>الثقافة والفنون</h3>
+                <p>اكتشاف المواهب الأدبية والفنية وصقلها</p>
+                <button class="btn btn-outline" onclick="filterByField('الثقافة والفنون'); document.getElementById('programs-section').scrollIntoView({behavior: 'smooth'})">عرض البرامج</button>
+            </div>
+            <div class="field-card">
+                <div class="field-icon">⚽</div>
+                <h3>الرياضة والصحة</h3>
+                <p>بناء الجسد السليم والوعي الصحي</p>
+                <button class="btn btn-outline" onclick="filterByField('الرياضة والصحة'); document.getElementById('programs-section').scrollIntoView({behavior: 'smooth'})">عرض البرامج</button>
+            </div>
+            <div class="field-card">
+                <div class="field-icon">🔬</div>
+                <h3>العلوم والتقنية</h3>
+                <p>تنمية التفكير العلمي والمهارات التقنية</p>
+                <button class="btn btn-outline" onclick="filterByField('العلوم والتقنية'); document.getElementById('programs-section').scrollIntoView({behavior: 'smooth'})">عرض البرامج</button>
+            </div>
+            <div class="field-card">
+                <div class="field-icon">📅</div>
+                <h3>الأيام والمناسبات</h3>
+                <p>تفعيل المناسبات الوطنية والعالمية</p>
+                <button class="btn btn-outline" onclick="filterByField('الأيام والمناسبات'); document.getElementById('programs-section').scrollIntoView({behavior: 'smooth'})">عرض البرامج</button>
+            </div>
+        </div>
+
+        <!-- 6. برامج النشاط في المدرسة -->
+        <h2 class="section-title" id="programs-section">برامج النشاط في منصة أثر</h2>
+        <input type="text" id="search-program" class="search-bar" placeholder="ابحث عن برنامج..." onkeyup="searchPrograms()">
+        
+        <div class="filters" id="semester-filters">
+            <span style="font-weight: bold; margin-left: 10px;">الفصل الدراسي:</span>
+            <button class="filter-btn active" onclick="filterBySemester('الكل', this)">الكل</button>
+            <button class="filter-btn" onclick="filterBySemester('الفصل الأول', this)">الفصل الأول</button>
+            <button class="filter-btn" onclick="filterBySemester('الفصل الثاني', this)">الفصل الثاني</button>
+        </div>
+
+        <div class="filters" style="margin-top: 15px;">
+            <button class="filter-btn active" onclick="filterByField('الكل', this)">جميع المجالات</button>
+            <button class="filter-btn" onclick="filterByField('المواطنة والحياة', this)">المواطنة والحياة</button>
+            <button class="filter-btn" onclick="filterByField('الثقافة والفنون', this)">الثقافة والفنون</button>
+            <button class="filter-btn" onclick="filterByField('الرياضة والصحة', this)">الرياضة والصحة</button>
+            <button class="filter-btn" onclick="filterByField('العلوم والتقنية', this)">العلوم والتقنية</button>
+            <button class="filter-btn" onclick="filterByField('الأيام والمناسبات', this)">الأيام والمناسبات</button>
+        </div>
+
+        <div class="programs-grid" id="programs-container">
+            <!-- سيتم توليد البطاقات عبر جافاسكريبت -->
+        </div>
+
+        <!-- 7. نموذج تفعيل برنامج -->
+        <h2 class="section-title" id="activation-section">تفعيل برنامج نشاط</h2>
+        <div class="form-container">
+            <div id="activation-alert" class="alert-success">تم حفظ التفعيل بنجاح وإضافته إلى السجل!</div>
+            <form id="activation-form" onsubmit="saveActivation(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>اسم البرنامج</label>
+                        <input type="text" id="form-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المجال</label>
+                        <select id="form-field" class="form-control" required>
+                            <option value="">اختر المجال...</option>
+                            <option value="المواطنة والحياة">المواطنة والحياة</option>
+                            <option value="الثقافة والفنون">الثقافة والفنون</option>
+                            <option value="الرياضة والصحة">الرياضة والصحة</option>
+                            <option value="العلوم والتقنية">العلوم والتقنية</option>
+                            <option value="الأيام والمناسبات">الأيام والمناسبات</option>
+                            <option value="النشاط الكشفي">النشاط الكشفي</option>
+                            <option value="نشاط رمضاني / ثقافي / قرآني">نشاط رمضاني / ثقافي / قرآني</option>
+                            <option value="إداري / تخطيط">إداري / تخطيط</option>
+                            <option value="توثيق ومتابعة">توثيق ومتابعة</option>
+                            <option value="تقرير ختامي">تقرير ختامي</option>
+                            <option value="ختامي">ختامي</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الفصل الدراسي</label>
+                        <select id="form-semester" class="form-control" required>
+                            <option value="الفصل الأول">الفصل الأول</option>
+                            <option value="الفصل الثاني">الفصل الثاني</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الأسبوع الدراسي</label>
+                        <input type="text" id="form-week" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ الأسبوع الهجري</label>
+                        <input type="text" id="form-weekDate" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>التاريخ (نصي / هجري)</label>
+                        <input type="text" id="form-date" class="form-control" placeholder="مثال: 7/29 - 8/3" required>
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ التفعيل الميلادي للتنبيه</label>
+                        <input type="date" id="form-gregorian-date" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>الحصة / وقت التنفيذ</label>
+                        <input type="text" id="form-time" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المعلم المنفذ</label>
+                        <input type="text" id="form-teacher" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الفئة المستهدفة</label>
+                        <input type="text" id="form-target" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>عدد الطلاب المشاركين</label>
+                        <input type="number" id="form-studentsCount" class="form-control" min="0" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>مكان التنفيذ</label>
+                        <input type="text" id="form-location" class="form-control" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>وصف مختصر للبرنامج</label>
+                        <textarea id="form-description" class="form-control" rows="2" required></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>الهدف العام</label>
+                        <input type="text" id="form-goal" class="form-control">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>خطوات التنفيذ</label>
+                        <textarea id="form-steps" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>مؤشرات الأداء</label>
+                        <input type="text" id="form-kpi" class="form-control" placeholder="مثال: نسبة الرضا 90%، إنجاز منتج نهائي...">
+                    </div>
+                    <div class="form-group">
+                        <label>رابط الشواهد</label>
+                        <input type="url" id="form-evidenceLink" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>حالة البرنامج</label>
+                        <select id="form-status" class="form-control" required>
+                            <option value="مخطط">مخطط</option>
+                            <option value="قيد التنفيذ">قيد التنفيذ</option>
+                            <option value="مكتمل">مكتمل</option>
+                            <option value="متأخر">متأخر</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width" style="margin-top: 15px;">
+                        <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.2rem;">حفظ التفعيل</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ثامنًا: سجل التفعيلات -->
+        <h2 class="section-title">سجل تفعيلات منصة أثر</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>م</th>
+                        <th>اسم البرنامج</th>
+                        <th>المجال</th>
+                        <th>الفصل</th>
+                        <th>الأسبوع</th>
+                        <th>تاريخ الأسبوع</th>
+                        <th>التاريخ</th>
+                        <th>التاريخ الميلادي</th>
+                        <th>المعلم</th>
+                        <th>الطلاب</th>
+                        <th>الحالة</th>
+                        <th>الشواهد</th>
+                        <th>إجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="activations-table-body">
+                    <!-- سيتم التوليد عبر JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- تاسعًا: الطلاب المميزون في النشاط -->
+        <h2 class="section-title">طلاب متميزون في منصة أثر</h2>
+        <div style="text-align: left; margin-bottom: 20px;">
+            <button class="btn btn-primary" onclick="openStudentModal()">+ إضافة طالب متميز</button>
+        </div>
+        <div class="students-grid" id="students-container">
+            <!-- سيتم التوليد عبر JS -->
+        </div>
+
+        <!-- Modal إضافة طالب -->
+        <div id="studentModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeStudentModal()">&times;</span>
+                <h3>إضافة طالب متميز</h3>
+                <form id="student-form" onsubmit="saveStudent(event)" style="margin-top: 20px;">
+                    <div class="form-group">
+                        <label>اسم الطالب</label>
+                        <input type="text" id="s-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الصف</label>
+                        <input type="text" id="s-grade" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المجال</label>
+                        <input type="text" id="s-field" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>نوع المشاركة / الإنجاز</label>
+                        <input type="text" id="s-achievement" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>مستوى التكريم</label>
+                        <select id="s-badge" class="form-control" required>
+                            <option value="ذهبي">ذهبي</option>
+                            <option value="فضي">فضي</option>
+                            <option value="برونزي">برونزي</option>
+                            <option value="مشارك متميز">مشارك متميز</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%; margin-top: 15px;">حفظ الطالب</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- عاشرًا: الشواهد والتوثيق -->
+        <h2 class="section-title">الشواهد والتوثيق</h2>
+        <div class="evidence-section">
+            <div>
+                <h3>متطلبات الشواهد المعتمدة:</h3>
+                <br>
+                <ul class="evidence-list">
+                    <li>صور التنفيذ (واضحة ومعبرة)</li>
+                    <li>فيديو قصير (اختياري)</li>
+                    <li>كشف الطلاب المشاركين والتوقيعات</li>
+                    <li>تقرير البرنامج المطبوع من المنصة</li>
+                    <li>رابط الخبر أو النشر الإعلامي بمواقع التواصل</li>
+                    <li>مؤشرات الأداء وقياس الأثر</li>
+                    <li>خطابات الشكر أو شهادات المشاركة إن وجدت</li>
+                </ul>
+                <br>
+                <div class="form-group">
+                    <label>رابط مجلد الشواهد الموحد (Drive / OneDrive)</label>
+                    <input type="url" id="global-evidence-link" class="form-control" placeholder="https://..." onchange="saveGlobalEvidence()">
+                </div>
+                <button class="btn btn-outline" style="margin-top: 10px;" onclick="openGlobalEvidence()">فتح مجلد الشواهد</button>
+            </div>
+            <div style="text-align: center;">
+                <h3>رمز الاستجابة السريعة (QR Code) للمجلد</h3>
+                <div class="qr-placeholder">
+                    مكان مخصص <br>لـ QR Code
+                </div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">يمكن وضع صورة الـ QR لسهولة وصول الزوار والمشرفين.</p>
+            </div>
+        </div>
+
+        <!-- الحادي عشر: الخطة الزمنية والتبويبات -->
+        <h2 class="section-title">الخطة الزمنية لمنصة أثر</h2>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'semester1')">الفصل الدراسي الأول</button>
+            <button class="tab-btn" onclick="openTab(event, 'semester2')">الفصل الدراسي الثاني</button>
+        </div>
+
+        <!-- تبويب الفصل الأول -->
+        <div id="semester1" class="tab-content active">
+            <div class="timeline">
+                <div class="timeline-item left"><div class="timeline-content"><h3>الأسبوع 1 و 2</h3><p>التطوع الطلابي</p></div></div>
+                <div class="timeline-item right"><div class="timeline-content week-event"><h3>الأسبوع 3</h3><p>التطوع الطلابي + <strong>اليوم الوطني</strong></p></div></div>
+                <div class="timeline-item left"><div class="timeline-content"><h3>الأسبوع 4 إلى 7</h3><p>مهارات الرياضات الجماعية</p></div></div>
+                <div class="timeline-item right"><div class="timeline-content"><h3>الأسبوع 8</h3><p>برنامج مدن المستقبل</p></div></div>
+                <div class="timeline-item left"><div class="timeline-content"><h3>الأسبوع 9 و 10</h3><p>مهارات طموحة + التصاميم العلمية التقنية + مدن المستقبل</p></div></div>
+                <div class="timeline-item right"><div class="timeline-content"><h3>الأسبوع 11</h3><p>مهارات الدفاع عن النفس + تحدي إنترنت الأشياء + التصاميم</p></div></div>
+                <div class="timeline-item left"><div class="timeline-content week-event"><h3>الأسبوع 12</h3><p>مهارات الدفاع عن النفس + <strong>اليوم العالمي للتسامح</strong></p></div></div>
+                <div class="timeline-item right"><div class="timeline-content week-event"><h3>الأسبوع 13</h3><p><strong>اليوم العالمي لذوي الإعاقة</strong></p></div></div>
+                <div class="timeline-item left"><div class="timeline-content"><h3>الأسبوع 14</h3><p>تحدي إنترنت الأشياء + مهارات الدفاع عن النفس</p></div></div>
+                <div class="timeline-item right"><div class="timeline-content week-event"><h3>الأسبوع 15</h3><p>مهارات الدفاع عن النفس + <strong>اليوم العالمي للغة العربية</strong></p></div></div>
+                <div class="timeline-item left"><div class="timeline-content week-event"><h3>الأسبوع 16</h3><p><strong>ختام الأنشطة وتكريم المشاركين</strong></p></div></div>
+                <div class="timeline-item right"><div class="timeline-content week-vacation"><h3>الأسبوع 17</h3><p>مراجعة وتوثيق الشواهد واعتماد التقارير</p></div></div>
+                <div class="timeline-item left"><div class="timeline-content week-exam"><h3>الأسبوع 18</h3><p>اختبارات الفصل الدراسي الأول</p></div></div>
+            </div>
+        </div>
+
+        <!-- تبويب الفصل الثاني -->
+        <div id="semester2" class="tab-content">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <button class="btn btn-primary" onclick="addAllSemesterTwoPrograms()">إضافة كل برامج الفصل الثاني إلى سجل البرامج</button>
+            </div>
+            <div class="timeline" id="semester2-timeline">
+                <!-- سيتم توليد خطة الفصل الثاني عبر JS -->
+            </div>
+            <p style="text-align: center; margin-top: 20px; font-weight: bold; color: var(--primary-color);">"يرفع المعلم تقرير نهاية كل برنامج ويسلم لرائد النشاط."</p>
+        </div>
+
+        <!-- الثاني عشر: الأيام والمناسبات -->
+        <h2 class="section-title">الأيام والمناسبات في منصة أثر</h2>
+        <div class="events-grid">
+            <div class="event-card">
+                <h3 style="color: var(--primary-color);">اليوم الوطني</h3>
+                <p>الأسبوع الدراسي: 3</p>
+                <p>النوع: إذاعة / معرض / مسابقة</p>
+                <span class="status-badge">مخطط</span>
+                <br><br>
+                <button class="btn btn-outline" style="width: 100%;" onclick="fillFormForEvent('اليوم الوطني', 'الأيام والمناسبات', 3, 'الفصل الأول')">تفعيل المناسبة</button>
+            </div>
+            <div class="event-card">
+                <h3 style="color: var(--primary-color);">اليوم العالمي للتسامح</h3>
+                <p>الأسبوع الدراسي: 12</p>
+                <p>النوع: إذاعة / ورشة</p>
+                <span class="status-badge">مخطط</span>
+                <br><br>
+                <button class="btn btn-outline" style="width: 100%;" onclick="fillFormForEvent('اليوم العالمي للتسامح', 'الأيام والمناسبات', 12, 'الفصل الأول')">تفعيل المناسبة</button>
+            </div>
+            <div class="event-card">
+                <h3 style="color: var(--primary-color);">اليوم العالمي لذوي الإعاقة</h3>
+                <p>الأسبوع الدراسي: 13</p>
+                <p>النوع: تكريم / فعالية</p>
+                <span class="status-badge">مخطط</span>
+                <br><br>
+                <button class="btn btn-outline" style="width: 100%;" onclick="fillFormForEvent('اليوم العالمي لذوي الإعاقة', 'الأيام والمناسبات', 13, 'الفصل الأول')">تفعيل المناسبة</button>
+            </div>
+            <div class="event-card">
+                <h3 style="color: var(--primary-color);">يوم التأسيس</h3>
+                <p>الأسبوع الدراسي: 5 / 6</p>
+                <p>النوع: فعالية</p>
+                <span class="status-badge">مخطط</span>
+                <br><br>
+                <button class="btn btn-outline" style="width: 100%;" onclick="fillFormForEvent('الاحتفال بيوم التأسيس', 'الأيام والمناسبات', 5, 'الفصل الثاني')">تفعيل المناسبة</button>
+            </div>
+        </div>
+
+        <!-- الثالث عشر: التقارير السريعة -->
+        <h2 class="section-title">التقارير السريعة</h2>
+        <div class="reports-grid">
+            <button class="report-btn" onclick="window.print()">🖨️ طباعة الصفحة الحالية</button>
+            <button class="report-btn" onclick="exportCSV('activations')">📊 تصدير سجل التفعيلات CSV</button>
+            <button class="report-btn" onclick="exportSemesterTwoCSV()">📅 تصدير برامج الفصل الثاني CSV</button>
+            <button class="report-btn" onclick="exportCSV('students')">🎓 تصدير قائمة المميزين CSV</button>
+        </div>
+
+        <!-- الرابع عشر: قسم قياس الأثر -->
+        <h2 class="section-title">قياس أثر برامج النشاط</h2>
+        <p style="text-align: center; margin-bottom: 20px; color: var(--text-light);">"تُستخدم هذه المؤشرات لدعم التقويم المستمر والتحسين وفق النتائج."</p>
+        <div class="impact-grid">
+            <div class="impact-card">
+                <label>إجمالي الطلاب المستفيدين</label>
+                <input type="number" id="impact-total-students" readonly>
+            </div>
+            <div class="impact-card">
+                <label>متوسط نسبة الحضور والتفاعل (%)</label>
+                <input type="number" placeholder="مثال: 95">
+            </div>
+            <div class="impact-card">
+                <label>نسبة إنجاز الخطة (%)</label>
+                <input type="number" id="impact-plan-progress" readonly>
+            </div>
+            <div class="impact-card">
+                <label>مستوى رضا الطلاب (من 5)</label>
+                <input type="number" step="0.1" max="5" placeholder="مثال: 4.8">
+            </div>
+            <div class="impact-card">
+                <label>أبرز أثر سلوكي أو مهاري تحقق</label>
+                <input type="text" placeholder="اكتب هنا...">
+            </div>
+            <div class="impact-card">
+                <label>توصية للتحسين للفصل القادم</label>
+                <input type="text" placeholder="اكتب هنا...">
+            </div>
+        </div>
+
+        <!-- الخامس عشر: مركز الملفات والروابط -->
+        <h2 class="section-title">مركز ملفات منصة أثر</h2>
+        <div class="links-grid">
+            <div class="link-card">
+                <h4>📄 خطة النشاط</h4>
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">الخطة التشغيلية المعتمدة</p>
+                <input type="text" class="form-control" style="margin-bottom:10px; font-size:0.8rem;" placeholder="رابط الملف...">
+                <button class="btn btn-outline btn-small" style="width: 100%;">فتح الرابط</button>
+            </div>
+            <div class="link-card">
+                <h4>📊 نماذج التقارير</h4>
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">قوالب وورد وفارغة</p>
+                <input type="text" class="form-control" style="margin-bottom:10px; font-size:0.8rem;" placeholder="رابط الملف...">
+                <button class="btn btn-outline btn-small" style="width: 100%;">فتح الرابط</button>
+            </div>
+            <div class="link-card">
+                <h4>📝 استبانات قياس الأثر</h4>
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">نماذج Forms للطلاب</p>
+                <input type="text" class="form-control" style="margin-bottom:10px; font-size:0.8rem;" placeholder="رابط الملف...">
+                <button class="btn btn-outline btn-small" style="width: 100%;">فتح الرابط</button>
+            </div>
+        </div>
+
+    </div> <!-- End Container -->
+
+    <!-- السادس عشر: التذييل Footer -->
+    <footer>
+        <div class="container">
+            <h3>منصة أثر للنشاط الطلابي</h3>
+            <p>تصميم وإعداد: رائد النشاط / أيمن عبدالحفيظ المغذوي</p>
+            <p>مدير المدرسة: يحيى بن محمد الزهراني</p>
+            <div style="margin: 20px 0; height: 1px; background: rgba(255,255,255,0.2);"></div>
+            <p>مدرسة سمرة بن جندب الابتدائية والإمام خلاد لتحفيظ القرآن الكريم</p>
+            <p>الإدارة العامة للتعليم بمنطقة مكة المكرمة | العام الدراسي 1447هـ</p>
+        </div>
+    </footer>
+
+    <!-- سكربتات جافاسكريبت للمنطق والتفاعلية -->
+    <script>
+        // دالة التبويبات Tabs
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // 1. البيانات الأولية للبرامج (الفصل الأول)
+        const programsS1 = [
+            { id: 1, name: "التطوع الطلابي", field: "المواطنة والحياة", lessons: "6 حصص", status: "مخطط", semester: "الفصل الأول", week: 1, weekDate: "" },
+            { id: 2, name: "مهارات الرياضات الجماعية", field: "الرياضة والصحة", lessons: "8 حصص", status: "مخطط", semester: "الفصل الأول", week: 4, weekDate: "" },
+            { id: 3, name: "برنامج مدن المستقبل", field: "العلوم والتقنية", lessons: "4 حصص", status: "مخطط", semester: "الفصل الأول", week: 8, weekDate: "" },
+            { id: 4, name: "مهارات طموحة", field: "المواطنة والحياة", lessons: "4 حصص", status: "مخطط", semester: "الفصل الأول", week: 9, weekDate: "" },
+            { id: 5, name: "التصاميم العلمية التقنية", field: "العلوم والتقنية", lessons: "5 حصص", status: "مخطط", semester: "الفصل الأول", week: 9, weekDate: "" },
+            { id: 6, name: "مهارات الدفاع عن النفس", field: "الرياضة والصحة", lessons: "8 حصص", status: "مخطط", semester: "الفصل الأول", week: 11, weekDate: "" },
+            { id: 7, name: "برنامج تحدي إنترنت الأشياء", field: "العلوم والتقنية", lessons: "4 حصص", status: "مخطط", semester: "الفصل الأول", week: 11, weekDate: "" },
+            { id: 8, name: "اليوم الوطني", field: "الأيام والمناسبات", lessons: "إذاعة / فعالية", status: "مخطط", semester: "الفصل الأول", week: 3, weekDate: "" },
+            { id: 9, name: "اليوم العالمي للتسامح", field: "الأيام والمناسبات", lessons: "إذاعة / فعالية", status: "مخطط", semester: "الفصل الأول", week: 12, weekDate: "" },
+            { id: 10, name: "اليوم العالمي لذوي الإعاقة", field: "الأيام والمناسبات", lessons: "إذاعة / فعالية", status: "مخطط", semester: "الفصل الأول", week: 13, weekDate: "" },
+            { id: 11, name: "اليوم العالمي للغة العربية", field: "الأيام والمناسبات", lessons: "إذاعة / فعالية", status: "مخطط", semester: "الفصل الأول", week: 15, weekDate: "" },
+            { id: 12, name: "ختام الأنشطة وتكريم المشاركين", field: "ختامي", lessons: "فعالية ختامية", status: "مخطط", semester: "الفصل الأول", week: 16, weekDate: "" }
+        ];
+
+        const semesterTwoWeeks = [
+          { week: "الأسبوع الأول", weekDate: "7/29 - 8/3", programs: ["تجهيز الخطة"] },
+          { week: "الأسبوع الثاني", weekDate: "8/6 - 8/10", programs: ["اليوم العالمي للتعليم"] },
+          { week: "الأسبوع الثالث", weekDate: "8/13 - 8/17", programs: ["الرياضات الفردية", "برنامج رواد فضاء المستقبل", "الثقافة الإعلامية"] },
+          { week: "الأسبوع الرابع", weekDate: "8/20 - 8/24", programs: ["الرياضات الفردية", "برنامج رواد فضاء المستقبل", "الثقافة الإعلامية"] },
+          { week: "الأسبوع الخامس", weekDate: "8/27 - 9/2", programs: ["الاحتفال بيوم التأسيس", "الرياضات الفردية"] },
+          { week: "الأسبوع السادس", weekDate: "9/5 - 9/9", programs: ["الاحتفال بيوم التأسيس", "الرياضات الفردية"] },
+          { week: "الأسبوع السابع", weekDate: "9/12 - 9/16", programs: ["الرياضات الفردية", "حفظ وتلاوة القرآن", "بودكاست رمضان", "تصاميم وخطوط رمضانية", "ترتيل"] },
+          { week: "إجازة عيد الفطر", weekDate: "9/17 - 10/9", programs: ["إجازة عيد الفطر"] },
+          { week: "الأسبوع الثامن", weekDate: "10/10 - 10/14", programs: ["يوم السعودية الخضراء", "الرياضات الذهنية", "برنامج رواد فضاء المستقبل"] },
+          { week: "الأسبوع التاسع", weekDate: "10/17 - 10/21", programs: ["الرياضات الذهنية", "اليوم العالمي للصحة", "برنامج تطبيقات STEM"] },
+          { week: "الأسبوع العاشر", weekDate: "10/24 - 10/28", programs: ["الرياضات الذهنية", "برنامج تطبيقات STEM"] },
+          { week: "الأسبوع الحادي عشر", weekDate: "11/2 - 11/6", programs: ["الرياضات الفردية", "الرياضات الذهنية", "برنامج تطبيقات STEM"] },
+          { week: "الأسبوع الثاني عشر", weekDate: "11/9 - 11/13", programs: ["مهارات طموحة", "برنامج التصاميم العلمية التقنية"] },
+          { week: "الأسبوع الثالث عشر", weekDate: "11/16 - 11/20", programs: ["مهارات طموحة", "برنامج التصاميم العلمية التقنية"] },
+          { week: "الأسبوع الرابع عشر", weekDate: "11/23 - 11/27", programs: ["كنوز الصغار", "برنامج التصاميم العلمية التقنية"] },
+          { week: "إجازة عيد الأضحى", weekDate: "11/28 - 12/15", programs: ["إجازة عيد الأضحى"] },
+          { week: "الأسبوع الخامس عشر", weekDate: "12/14 - 12/18", programs: ["إجازة الأحد والاثنين", "تصاميم تراثية معاصرة"] },
+          { week: "الأسبوع السادس عشر", weekDate: "12/21 - 12/25", programs: ["تصاميم تراثية معاصرة"] },
+          { week: "الأسبوع السابع عشر", weekDate: "12/28 - 1/3", programs: ["تصاميم تراثية معاصرة"] },
+          { week: "الأسبوع الثامن عشر", weekDate: "1/6 - 1/10", programs: ["جمع بطائق التنفيذ من معلمي النشاط"] },
+          { week: "الأسبوع التاسع عشر", weekDate: "1/13 - 1/17", programs: ["رفع التقرير الختامي"] }
+        ];
+
+        // بيانات برامج الفصل الثاني
+        const programsS2 = [
+            { id: 101, name: "تجهيز الخطة", field: "إداري / تخطيط", lessons: "مستمر", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الأول", weekDate: "7/29 - 8/3", gregorianDate: "" },
+            { id: 102, name: "اليوم العالمي للتعليم", field: "الأيام والمناسبات", lessons: "فعالية", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثاني", weekDate: "8/6 - 8/10", gregorianDate: "" },
+            { id: 103, name: "الرياضات الفردية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثالث", weekDate: "8/13 - 8/17", gregorianDate: "" },
+            { id: 104, name: "برنامج رواد فضاء المستقبل (2)", field: "العلوم والتقنية", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثالث", weekDate: "8/13 - 8/17", gregorianDate: "" },
+            { id: 105, name: "الثقافة الإعلامية (2)", field: "الثقافة والفنون", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثالث", weekDate: "8/13 - 8/17", gregorianDate: "" },
+            { id: 106, name: "الرياضات الفردية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الرابع", weekDate: "8/20 - 8/24", gregorianDate: "" },
+            { id: 107, name: "برنامج رواد فضاء المستقبل (2)", field: "العلوم والتقنية", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الرابع", weekDate: "8/20 - 8/24", gregorianDate: "" },
+            { id: 108, name: "الثقافة الإعلامية (2)", field: "الثقافة والفنون", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الرابع", weekDate: "8/20 - 8/24", gregorianDate: "" },
+            { id: 109, name: "الاحتفال بيوم التأسيس", field: "الأيام والمناسبات", lessons: "فعالية", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الخامس", weekDate: "8/27 - 9/2", gregorianDate: "" },
+            { id: 110, name: "الرياضات الفردية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الخامس", weekDate: "8/27 - 9/2", gregorianDate: "" },
+            { id: 111, name: "الاحتفال بيوم التأسيس", field: "الأيام والمناسبات", lessons: "فعالية", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السادس", weekDate: "9/5 - 9/9", gregorianDate: "" },
+            { id: 112, name: "الرياضات الفردية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السادس", weekDate: "9/5 - 9/9", gregorianDate: "" },
+            { id: 113, name: "الرياضات الفردية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السابع", weekDate: "9/12 - 9/16", gregorianDate: "" },
+            { id: 114, name: "حفظ وتلاوة القرآن", field: "نشاط رمضاني / ثقافي / قرآني", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السابع", weekDate: "9/12 - 9/16", gregorianDate: "" },
+            { id: 115, name: "بودكاست رمضان", field: "نشاط رمضاني / ثقافي / قرآني", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السابع", weekDate: "9/12 - 9/16", gregorianDate: "" },
+            { id: 116, name: "تصاميم وخطوط رمضانية", field: "نشاط رمضاني / ثقافي / قرآني", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السابع", weekDate: "9/12 - 9/16", gregorianDate: "" },
+            { id: 117, name: "ترتيل", field: "نشاط رمضاني / ثقافي / قرآني", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السابع", weekDate: "9/12 - 9/16", gregorianDate: "" },
+            { id: 118, name: "إجازة عيد الفطر", field: "إجازة", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "إجازة عيد الفطر", weekDate: "9/17 - 10/9", gregorianDate: "" },
+            { id: 119, name: "يوم العلم", field: "الأيام والمناسبات", lessons: "فعالية", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثامن", weekDate: "10/11", gregorianDate: "" },
+            { id: 120, name: "يوم السعودية الخضراء (2)", field: "الأيام والمناسبات", lessons: "فعالية", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثامن", weekDate: "10/10 - 10/14", gregorianDate: "" },
+            { id: 121, name: "الرياضات الذهنية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثامن", weekDate: "10/10 - 10/14", gregorianDate: "" },
+            { id: 122, name: "برنامج رواد فضاء المستقبل (1)", field: "العلوم والتقنية", lessons: "1 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثامن", weekDate: "10/10 - 10/14", gregorianDate: "" },
+            { id: 123, name: "الرياضات الذهنية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع التاسع", weekDate: "10/17 - 10/21", gregorianDate: "" },
+            { id: 124, name: "اليوم العالمي للصحة", field: "الأيام والمناسبات", lessons: "فعالية", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع التاسع", weekDate: "10/17 - 10/21", gregorianDate: "" },
+            { id: 125, name: "برنامج تطبيقات STEM (2)", field: "العلوم والتقنية", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع التاسع", weekDate: "10/17 - 10/21", gregorianDate: "" },
+            { id: 126, name: "الرياضات الذهنية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع العاشر", weekDate: "10/24 - 10/28", gregorianDate: "" },
+            { id: 127, name: "برنامج تطبيقات STEM (2)", field: "العلوم والتقنية", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع العاشر", weekDate: "10/24 - 10/28", gregorianDate: "" },
+            { id: 128, name: "الرياضات الفردية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الحادي عشر", weekDate: "11/2 - 11/6", gregorianDate: "" },
+            { id: 129, name: "الرياضات الذهنية (2)", field: "الرياضة والصحة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الحادي عشر", weekDate: "11/2 - 11/6", gregorianDate: "" },
+            { id: 130, name: "برنامج تطبيقات STEM (1)", field: "العلوم والتقنية", lessons: "1 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الحادي عشر", weekDate: "11/2 - 11/6", gregorianDate: "" },
+            { id: 131, name: "مهارات طموحة (2)", field: "المواطنة والحياة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثاني عشر", weekDate: "11/9 - 11/13", gregorianDate: "" },
+            { id: 132, name: "برنامج التصاميم العلمية التقنية (2)", field: "العلوم والتقنية", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثاني عشر", weekDate: "11/9 - 11/13", gregorianDate: "" },
+            { id: 133, name: "مهارات طموحة (2)", field: "المواطنة والحياة", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثالث عشر", weekDate: "11/16 - 11/20", gregorianDate: "" },
+            { id: 134, name: "برنامج التصاميم العلمية التقنية (2)", field: "العلوم والتقنية", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثالث عشر", weekDate: "11/16 - 11/20", gregorianDate: "" },
+            { id: 135, name: "كنوز الصغار (2)", field: "النشاط الكشفي", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الرابع عشر", weekDate: "11/23 - 11/27", gregorianDate: "" },
+            { id: 136, name: "برنامج التصاميم العلمية التقنية (1)", field: "العلوم والتقنية", lessons: "1 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الرابع عشر", weekDate: "11/23 - 11/27", gregorianDate: "" },
+            { id: 137, name: "إجازة عيد الأضحى", field: "إجازة", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "إجازة عيد الأضحى", weekDate: "11/28 - 12/15", gregorianDate: "" },
+            { id: 138, name: "تصاميم تراثية معاصرة (2)", field: "الثقافة والفنون", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الخامس عشر", weekDate: "12/14 - 12/18", gregorianDate: "" },
+            { id: 139, name: "إجازة الأحد والاثنين", field: "إجازة", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "إجازة الأحد والاثنين", weekDate: "12/14 - 12/18", gregorianDate: "" },
+            { id: 140, name: "تصاميم تراثية معاصرة (2)", field: "الثقافة والفنون", lessons: "2 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السادس عشر", weekDate: "12/21 - 12/25", gregorianDate: "" },
+            { id: 141, name: "تصاميم تراثية معاصرة (1)", field: "الثقافة والفنون", lessons: "1 حصص", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع السابع عشر", weekDate: "12/28 - 1/3", gregorianDate: "" },
+            { id: 142, name: "جمع بطائق التنفيذ من معلمي النشاط", field: "توثيق ومتابعة", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع الثامن عشر", weekDate: "1/6 - 1/10", gregorianDate: "" },
+            { id: 143, name: "رفع التقرير الختامي", field: "تقرير ختامي", lessons: "-", status: "مخطط", semester: "الفصل الثاني", week: "الأسبوع التاسع عشر", weekDate: "1/13 - 1/17", gregorianDate: "" }
+        ];
+
+        let allPrograms = programsS1.concat(programsS2);
+
+        // بيانات أولية للطلاب المميزين كأمثلة
+        const sampleStudents = [];
+
+        // 2. إدارة LocalStorage
+        let activations = JSON.parse(localStorage.getItem('athar_activations')) || [];
+        let students = JSON.parse(localStorage.getItem('athar_students')) || sampleStudents;
+        let globalEvidenceLink = localStorage.getItem('athar_evidence_link') || '';
+
+        // فلاتر البرامج
+        let currentSemesterFilter = 'الكل';
+        let currentFieldFilter = 'الكل';
+        
+        let donutChartInst, barChartInst, lineChartInst;
+
+        // 3. دوال التهيئة والعرض
+        window.onload = () => {
+            renderPrograms();
+            renderActivations();
+            renderStudents();
+            renderSemesterTwoPlan();
+            updateDashboard();
+            renderMiniDashboard();
+            checkProgramAlerts();
+            
+            document.getElementById('global-evidence-link').value = globalEvidenceLink;
+        };
+
+        // عرض خطة الفصل الثاني في التبويب
+        function renderSemesterTwoPlan() {
+            const container = document.getElementById('semester2-timeline');
+            if(!container) return;
+            let html = '';
+            let isLeft = true;
+            
+            semesterTwoWeeks.forEach(evt => {
+                let progsHtml = evt.programs.map(p => `<li>- ${p}</li>`).join('');
+                let sideClass = isLeft ? 'left' : 'right';
+                isLeft = !isLeft;
+                let specialClass = evt.week.includes('إجازة') ? 'week-vacation' : '';
+                
+                html += `
+                    <div class="timeline-item ${sideClass}">
+                        <div class="timeline-content ${specialClass}">
+                            <h3 style="${specialClass ? 'color:#000;' : ''}">${evt.week}</h3>
+                            <div class="week-date">📅 تاريخ الأسبوع: ${evt.weekDate} هـ</div>
+                            <ul style="list-style:none; padding:0; margin-top:10px; line-height: 1.8;">${progsHtml}</ul>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // إضافة خطة الفصل الثاني للسجل
+        function addAllSemesterTwoPrograms() {
+            let addedCount = 0;
+            programsS2.forEach(p => {
+                // تجنب إضافة برامج الإجازات
+                if(p.field === 'إجازة') return;
+                
+                const exists = activations.find(a => a.name === p.name && a.semester === 'الفصل الثاني');
+                if(!exists) {
+                    activations.push({
+                        id: Date.now() + Math.random(),
+                        name: p.name,
+                        field: p.field,
+                        date: p.weekDate,
+                        weekDate: p.weekDate,
+                        gregorianDate: p.gregorianDate || "",
+                        semester: p.semester,
+                        week: p.week,
+                        time: p.lessons,
+                        teacher: "غير محدد",
+                        target: "غير محدد",
+                        studentCount: 0,
+                        location: "المدرسة",
+                        description: "سيتم التنفيذ حسب الخطة المعتمدة.",
+                        goal: "",
+                        steps: "",
+                        kpi: "",
+                        evidence: "",
+                        status: p.status
+                    });
+                    addedCount++;
+                }
+            });
+            
+            if(addedCount > 0) {
+                localStorage.setItem('athar_activations', JSON.stringify(activations));
+                alert('تمت إضافة خطة الفصل الثاني بنجاح.');
+                renderActivations();
+                updateDashboard();
+                renderMiniDashboard();
+                renderPrograms();
+                checkProgramAlerts();
+            } else {
+                alert('البرامج مضافة مسبقاً في السجل.');
+            }
+        }
+
+        function filterBySemester(sem, btn) {
+            currentSemesterFilter = sem;
+            document.querySelectorAll('#semester-filters .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderPrograms();
+        }
+
+        function filterByField(field, btnElement = null) {
+            currentFieldFilter = field;
+            if(btnElement) {
+                const parent = btnElement.parentElement;
+                parent.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+            renderPrograms();
+        }
+
+        // عرض البرامج (القسم 6) مع الفلاتر
+        function renderPrograms() {
+            let filtered = allPrograms;
+            if (currentSemesterFilter !== 'الكل') {
+                filtered = filtered.filter(p => p.semester === currentSemesterFilter);
+            }
+            if (currentFieldFilter !== 'الكل') {
+                filtered = filtered.filter(p => p.field === currentFieldFilter);
+            }
+
+            const query = document.getElementById('search-program').value.toLowerCase();
+            if (query) {
+                filtered = filtered.filter(p => p.name.toLowerCase().includes(query) || p.field.toLowerCase().includes(query));
+            }
+
+            const container = document.getElementById('programs-container');
+            container.innerHTML = '';
+            
+            // تجنب تكرار عرض نفس البرنامج في واجهة الاستعراض (خاصة برامج الفصل الثاني المكررة بالأسابيع)
+            // سنعرض فقط الأسماء الفريدة إذا أردنا، أو نعرض كل بطاقة حسب خطتها. نعرضها كلها هنا كما في السابق.
+            filtered.forEach(prog => {
+                if(prog.field === 'إجازة') return;
+
+                let currentStatus = prog.status;
+                let badgeClass = '';
+                
+                // البحث في سجل التفعيلات
+                const activationFound = activations.find(a => a.name === prog.name && a.semester === prog.semester);
+                if(activationFound) {
+                    currentStatus = activationFound.status;
+                }
+
+                if(currentStatus === 'مكتمل') badgeClass = 'completed';
+                else if(currentStatus === 'متأخر') badgeClass = 'status-badge status-text-overdue';
+
+                container.innerHTML += `
+                    <div class="program-card">
+                        <h3>${prog.name}</h3>
+                        <span class="semester-badge">${prog.semester} ${prog.week ? '- '+prog.week : ''}</span>
+                        ${prog.weekDate ? `<div class="week-date">📅 ${prog.weekDate} هـ</div>` : ''}
+                        <div class="program-details">
+                            <p><strong>المجال:</strong> ${prog.field}</p>
+                            <p><strong>الحصص/المدة:</strong> ${prog.lessons}</p>
+                            <p><strong>الحالة:</strong> <span class="status-badge ${badgeClass}">${currentStatus}</span></p>
+                        </div>
+                        <div class="program-actions">
+                            <button class="btn btn-outline" onclick="fillFormForEvent('${prog.name}', '${prog.field}', '${prog.week}', '${prog.semester}', '${prog.weekDate || ''}')">تفعيل البرنامج</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // بحث في البرامج
+        function searchPrograms() {
+            renderPrograms();
+        }
+
+        // تعبئة نموذج التفعيل للبرنامج المحدد
+        function fillFormForEvent(name, field, week = '', semester = 'الفصل الأول', weekDate = '') {
+            document.getElementById('form-name').value = name;
+            document.getElementById('form-field').value = field;
+            document.getElementById('form-semester').value = semester;
+            if(week) document.getElementById('form-week').value = week;
+            if(weekDate) document.getElementById('form-weekDate').value = weekDate;
+            
+            document.getElementById('activation-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 4. حفظ التفعيل
+        function saveActivation(e) {
+            e.preventDefault();
+            
+            const newActivation = {
+                id: Date.now(),
+                name: document.getElementById('form-name').value,
+                field: document.getElementById('form-field').value,
+                semester: document.getElementById('form-semester').value,
+                date: document.getElementById('form-date').value,
+                weekDate: document.getElementById('form-weekDate').value,
+                gregorianDate: document.getElementById('form-gregorian-date').value,
+                week: document.getElementById('form-week').value,
+                time: document.getElementById('form-time').value,
+                teacher: document.getElementById('form-teacher').value,
+                target: document.getElementById('form-target').value,
+                studentCount: parseInt(document.getElementById('form-studentsCount').value) || 0,
+                location: document.getElementById('form-location').value,
+                description: document.getElementById('form-description').value,
+                goal: document.getElementById('form-goal').value,
+                steps: document.getElementById('form-steps').value,
+                kpi: document.getElementById('form-kpi').value,
+                evidence: document.getElementById('form-evidenceLink').value,
+                status: document.getElementById('form-status').value
+            };
+
+            activations.push(newActivation);
+            localStorage.setItem('athar_activations', JSON.stringify(activations));
+            
+            // إعادة ضبط النموذج ورسالة نجاح
+            document.getElementById('activation-form').reset();
+            const alertBox = document.getElementById('activation-alert');
+            alertBox.style.display = 'block';
+            setTimeout(() => alertBox.style.display = 'none', 3000);
+
+            // تحديث الواجهة
+            renderActivations();
+            updateDashboard();
+            renderMiniDashboard();
+            checkProgramAlerts();
+            renderPrograms();
+        }
+
+        // تحديث حالة التفعيل إلى مكتمل
+        function markComplete(id) {
+            const act = activations.find(a => a.id === id);
+            if(act) {
+                act.status = 'مكتمل';
+                localStorage.setItem('athar_activations', JSON.stringify(activations));
+                renderActivations();
+                updateDashboard();
+                renderMiniDashboard();
+                checkProgramAlerts();
+                renderPrograms();
+            }
+        }
+
+        // نظام التنبيهات
+        function checkProgramAlerts() {
+            const alertsContainer = document.getElementById('alerts-container');
+            alertsContainer.innerHTML = '';
+            let alertCount = 0;
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            activations.forEach(act => {
+                if (!act.gregorianDate) return;
+                if (act.status === 'مكتمل') return; // no alerts for completed
+
+                const actDate = new Date(act.gregorianDate);
+                actDate.setHours(0,0,0,0);
+                const diffTime = actDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                let alertHtml = '';
+                if (diffDays > 0 && diffDays <= 3) {
+                    alertHtml = `<div class="alert-card alert-gold">اقترب موعد تفعيل برنامج: [${act.name}] خلال ${diffDays} أيام.</div>`;
+                    alertCount++;
+                } else if (diffDays === 0) {
+                    alertHtml = `<div class="alert-card alert-green">اليوم موعد تفعيل برنامج: [${act.name}].</div>`;
+                    alertCount++;
+                } else if (diffDays < 0) {
+                    act.status = 'متأخر'; // Auto update status to overdue conceptually
+                    alertHtml = `<div class="alert-card alert-red">تجاوز موعد تفعيل برنامج: [${act.name}]، يرجى تحديث الحالة أو رفع الشواهد.</div>`;
+                    alertCount++;
+                }
+                alertsContainer.innerHTML += alertHtml;
+            });
+
+            document.getElementById('alerts-count').innerText = alertCount;
+            if(alertCount > 0) {
+                alertsContainer.insertAdjacentHTML('afterbegin', '<h3 style="color:var(--primary-color); margin-bottom:10px;">تنبيهات قريبة</h3>');
+            }
+        }
+
+        // عرض سجل التفعيلات
+        function renderActivations() {
+            const tbody = document.getElementById('activations-table-body');
+            tbody.innerHTML = '';
+            
+            activations.forEach((act, index) => {
+                let evidenceLink = act.evidence ? `<a href="${act.evidence}" target="_blank" style="color:var(--primary-color)">فتح الرابط</a>` : 'لا يوجد';
+                
+                let statusClass = '';
+                if(act.status === 'مكتمل') statusClass = 'status-text-completed';
+                else if(act.status === 'قيد التنفيذ') statusClass = 'status-text-inprogress';
+                else if(act.status === 'متأخر') statusClass = 'status-text-overdue';
+                else statusClass = 'status-text-planned';
+
+                // حالة التنبيه بناء على التاريخ
+                let alertStatus = "أضف التاريخ الميلادي للتنبيه";
+                if(act.gregorianDate) {
+                    if(act.status === 'مكتمل') alertStatus = "مغلق";
+                    else {
+                        const today = new Date(); today.setHours(0,0,0,0);
+                        const actDate = new Date(act.gregorianDate); actDate.setHours(0,0,0,0);
+                        const diff = Math.ceil((actDate - today) / (1000 * 60 * 60 * 24));
+                        if(diff < 0) alertStatus = "<span style='color:red'>متأخر</span>";
+                        else if(diff === 0) alertStatus = "<span style='color:green'>اليوم</span>";
+                        else if(diff <= 3) alertStatus = `<span style='color:#856404'>بعد ${diff} أيام</span>`;
+                        else alertStatus = `مجدول (${act.gregorianDate})`;
+                    }
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${act.name}</td>
+                        <td>${act.field}</td>
+                        <td>${act.semester || 'الفصل الأول'}</td>
+                        <td>${act.week}</td>
+                        <td>${act.weekDate || '-'}</td>
+                        <td>${act.date}</td>
+                        <td>${act.gregorianDate || '-'}</td>
+                        <td>${act.teacher}</td>
+                        <td>${act.studentCount}</td>
+                        <td class="${statusClass}">${act.status}</td>
+                        <td>${evidenceLink}</td>
+                        <td>
+                            <div class="action-btns">
+                                ${act.status !== 'مكتمل' ? `<button class="btn-small btn-complete" onclick="markComplete(${act.id})">إكمال</button>` : ''}
+                                <button class="btn-small btn-print" onclick="printReport(${act.id})">طباعة</button>
+                                <button class="btn-small btn-delete" onclick="deleteActivation(${act.id})">حذف</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteActivation(id) {
+            if(confirm('هل أنت متأكد من حذف هذا التفعيل؟')) {
+                activations = activations.filter(a => a.id !== id);
+                localStorage.setItem('athar_activations', JSON.stringify(activations));
+                renderActivations();
+                updateDashboard();
+                renderMiniDashboard();
+                checkProgramAlerts();
+                renderPrograms();
+            }
+        }
+
+        // 5. طباعة التقرير
+        function printReport(id) {
+            const act = activations.find(a => a.id === id);
+            if(!act) return;
+
+            const printWindow = window.open('', '_blank', 'width=900,height=700');
+            printWindow.document.write(`
+                <html lang="ar" dir="rtl">
+                <head>
+                    <title>تقرير تفعيل برنامج - ${act.name}</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+                    <style>
+                        body { font-family: 'Tajawal', sans-serif; padding: 40px; color: #333; line-height: 1.6; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #005C46; padding-bottom: 10px; }
+                        .header h3 { margin: 5px 0; font-size: 16px; font-weight: normal;}
+                        .header h2 { margin: 15px 0; color: #005C46; font-size: 24px;}
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 12px; text-align: right; }
+                        th { background-color: #f9f9f9; width: 20%; color: #005C46; }
+                        .footer { margin-top: 60px; display: flex; justify-content: space-between; text-align: center; }
+                        .footer div { width: 40%; }
+                        .footer p { font-weight: bold; margin-bottom: 40px; }
+                        @media print { body { padding: 0; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h3>المملكة العربية السعودية</h3>
+                        <h3>وزارة التعليم</h3>
+                        <h3>الإدارة العامة للتعليم بمنطقة مكة المكرمة</h3>
+                        <h3>مدرسة سمرة بن جندب الابتدائية والإمام خلاد لتحفيظ القرآن الكريم</h3>
+                        <h2>تقرير تنفيذ برنامج نشاط طلابي</h2>
+                    </div>
+                    
+                    <table>
+                        <tr>
+                            <th>اسم البرنامج</th>
+                            <td>${act.name}</td>
+                            <th>المجال</th>
+                            <td>${act.field}</td>
+                        </tr>
+                        <tr>
+                            <th>الفصل / الأسبوع</th>
+                            <td>${act.semester} - ${act.week}</td>
+                            <th>تاريخ الأسبوع</th>
+                            <td>${act.weekDate || '-'} هـ</td>
+                        </tr>
+                        <tr>
+                            <th>التاريخ</th>
+                            <td>${act.date} ${act.gregorianDate ? ' | '+act.gregorianDate : ''}</td>
+                            <th>المعلم المنفذ</th>
+                            <td>${act.teacher}</td>
+                        </tr>
+                        <tr>
+                            <th>عدد الطلاب</th>
+                            <td>${act.studentCount} طالب</td>
+                            <th>مكان التنفيذ</th>
+                            <td>${act.location}</td>
+                        </tr>
+                        <tr>
+                            <th>الفئة المستهدفة</th>
+                            <td colspan="3">${act.target}</td>
+                        </tr>
+                        <tr>
+                            <th>الهدف العام</th>
+                            <td colspan="3">${act.goal || '-'}</td>
+                        </tr>
+                        <tr>
+                            <th>وصف التنفيذ</th>
+                            <td colspan="3">${act.description}</td>
+                        </tr>
+                        <tr>
+                            <th>مؤشرات الأداء</th>
+                            <td colspan="3">${act.kpi || '-'}</td>
+                        </tr>
+                        <tr>
+                            <th>رابط الشواهد</th>
+                            <td colspan="3">${act.evidence ? `<a href="${act.evidence}">${act.evidence}</a>` : '-'}</td>
+                        </tr>
+                    </table>
+
+                    <div class="footer">
+                        <div>
+                            <p>رائد النشاط</p>
+                            <span>أيمن عبدالحفيظ المغذوي</span>
+                        </div>
+                        <div>
+                            <p>مدير المدرسة</p>
+                            <span>يحيى بن محمد الزهراني</span>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => { printWindow.print(); }, 500);
+        }
+
+        // 6. لوحة الإنجاز السريعة
+        function updateDashboard() {
+            // نأخذ العدد الكلي من مصفوفة البرامج المخططة المدمجة (12 فصل أول + 43 فصل ثاني = 55)
+            // ونضيف عليها أي تفعيلات جديدة لم تكن في الخطة أصلاً لتكون الحسبة أدق
+            
+            const plannedFromList = allPrograms.length;
+            const extraActivations = activations.filter(a => !allPrograms.find(p => p.name === a.name)).length;
+            const totalPlanned = plannedFromList + extraActivations;
+
+            const executed = activations.filter(a => a.status === 'مكتمل' || a.status === 'قيد التنفيذ').length;
+            
+            let totalStudents = 0;
+            let totalEvidence = 0;
+            
+            activations.forEach(a => {
+                totalStudents += parseInt(a.studentCount) || 0;
+                if(a.evidence) totalEvidence++;
+            });
+
+            document.getElementById('stat-planned').innerText = totalPlanned;
+            document.getElementById('stat-executed').innerText = executed;
+            document.getElementById('stat-students').innerText = totalStudents;
+            document.getElementById('stat-stars').innerText = students.length;
+            document.getElementById('stat-evidence').innerText = totalEvidence;
+
+            let percent = totalPlanned > 0 ? Math.round((executed / totalPlanned) * 100) : 0;
+            if(percent > 100) percent = 100;
+            
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = percent + '%';
+            
+            document.getElementById('impact-total-students').value = totalStudents;
+            document.getElementById('impact-plan-progress').value = percent;
+        }
+
+        // داشبورد المصغر (الرسوم البيانية)
+        function renderMiniDashboard() {
+            let completed = 0, inProgress = 0, planned = 0, overdue = 0;
+            let fieldCounts = {};
+            let weeksCount = {};
+
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            // نقوم بحساب حالة البرامج من سجل التفعيلات
+            activations.forEach(act => {
+                if(act.status === 'مكتمل') completed++;
+                else if(act.status === 'قيد التنفيذ') inProgress++;
+                else if(act.status === 'متأخر') overdue++;
+                else planned++;
+
+                // الحقول
+                fieldCounts[act.field] = (fieldCounts[act.field] || 0) + 1;
+                
+                // تطور الأسابيع (نعتمد على التفعيلات المنفذة كمؤشر)
+                if(act.status === 'مكتمل' && act.week) {
+                     let wk = act.semester === 'الفصل الثاني' ? parseInt(act.week) + 18 : parseInt(act.week); // دمج للرسم
+                     weeksCount[wk] = (weeksCount[wk] || 0) + 1;
+                }
+            });
+
+            // تحديث بيانات المخطط بالاعتماد على الخطة الأساسية إذا لم تُفعل بعد
+            allPrograms.forEach(p => {
+                const actFound = activations.find(a => a.name === p.name && a.semester === p.semester);
+                if(!actFound) {
+                    planned++;
+                    fieldCounts[p.field] = (fieldCounts[p.field] || 0) + 1;
+                }
+            });
+
+            // Donut Chart
+            const donutCtx = document.getElementById('donutChart');
+            if(donutChartInst) donutChartInst.destroy();
+            if(donutCtx) {
+                donutChartInst = new Chart(donutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['مكتمل', 'قيد التنفيذ', 'مخطط', 'متأخر'],
+                        datasets: [{
+                            data: [completed, inProgress, planned, overdue],
+                            backgroundColor: ['#28a745', '#007bff', '#6c757d', '#dc3545']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'حالة البرامج' } } }
+                });
+            }
+
+            // Bar Chart
+            const barCtx = document.getElementById('barChart');
+            if(barChartInst) barChartInst.destroy();
+            if(barCtx) {
+                barChartInst = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(fieldCounts),
+                        datasets: [{
+                            label: 'إجمالي البرامج',
+                            data: Object.values(fieldCounts),
+                            backgroundColor: '#14907a'
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'توزيع البرامج حسب المجال' } } }
+                });
+            }
+
+            // Line Chart
+            const lineCtx = document.getElementById('lineChart');
+            if(lineChartInst) lineChartInst.destroy();
+            if(lineCtx) {
+                const sortedWeeks = Object.keys(weeksCount).sort((a,b)=>a-b);
+                const dataWeeks = sortedWeeks.map(w => weeksCount[w]);
+                
+                // حساب التراكمي
+                let cumulative = [];
+                dataWeeks.reduce((a,b,i) => cumulative[i] = a+b, 0);
+
+                lineChartInst = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: sortedWeeks.map(w => 'أسبوع ' + (w>18? w-18: w)),
+                        datasets: [{
+                            label: 'إنجاز البرامج',
+                            data: cumulative,
+                            borderColor: '#d4af37',
+                            backgroundColor: 'rgba(212, 175, 55, 0.2)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'تطور التنفيذ (تراكمي)' } } }
+                });
+            }
+        }
+
+        // 7. إدارة الطلاب المميزين
+        function renderStudents() {
+            const container = document.getElementById('students-container');
+            container.innerHTML = '';
+            
+            students.forEach((std, index) => {
+                let badgeClass = 'badge-participant';
+                if(std.badge === 'ذهبي') badgeClass = 'badge-gold';
+                else if(std.badge === 'فضي') badgeClass = 'badge-silver';
+                else if(std.badge === 'برونزي') badgeClass = 'badge-bronze';
+
+                const initial = std.name.charAt(0);
+                container.innerHTML += `
+                    <div class="student-card">
+                        <div class="student-avatar">${initial}</div>
+                        <div class="student-name">${std.name}</div>
+                        <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 10px;">الصف ${std.grade} | ${std.field}</p>
+                        <p style="font-size: 0.95rem; font-weight: bold;">${std.achievement}</p>
+                        <div class="student-badge ${badgeClass}">${std.badge}</div>
+                        <button class="btn-small btn-delete" style="position:absolute; top:10px; left:10px; opacity:0.5;" onclick="deleteStudent(${index})">×</button>
+                    </div>
+                `;
+            });
+        }
+
+        function saveStudent(e) {
+            e.preventDefault();
+            const newStudent = {
+                name: document.getElementById('s-name').value,
+                grade: document.getElementById('s-grade').value,
+                field: document.getElementById('s-field').value,
+                achievement: document.getElementById('s-achievement').value,
+                badge: document.getElementById('s-badge').value
+            };
+            
+            students.push(newStudent);
+            localStorage.setItem('athar_students', JSON.stringify(students));
+            renderStudents();
+            updateDashboard();
+            closeStudentModal();
+            document.getElementById('student-form').reset();
+        }
+
+        function deleteStudent(index) {
+            if(confirm('هل تريد حذف هذا الطالب؟')) {
+                students.splice(index, 1);
+                localStorage.setItem('athar_students', JSON.stringify(students));
+                renderStudents();
+                updateDashboard();
+            }
+        }
+
+        // 8. تصدير CSV
+        function exportCSV(type) {
+            let data = type === 'activations' ? activations : students;
+            let filename = type === 'activations' ? 'سجل_التفعيلات.csv' : 'الطلاب_المميزون.csv';
+            
+            if(data.length === 0) {
+                alert('لا توجد بيانات للتصدير');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
+            let headers = Object.keys(data[0]);
+            csvContent += headers.join(",") + "\r\n";
+            data.forEach(row => {
+                let rowStr = headers.map(header => `"${(row[header]||'').toString().replace(/"/g, '""')}"`).join(",");
+                csvContent += rowStr + "\r\n";
+            });
+
+            var encodedUri = encodeURI(csvContent);
+            var link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // تصدير خطة الفصل الثاني كملف منفصل
+        function exportSemesterTwoCSV() {
+            let data = programsS2;
+            let filename = 'برامج_الفصل_الثاني_الخطة.csv';
+            
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
+            let headers = Object.keys(data[0]);
+            csvContent += headers.join(",") + "\r\n";
+            data.forEach(row => {
+                let rowStr = headers.map(header => `"${(row[header]||'').toString().replace(/"/g, '""')}"`).join(",");
+                csvContent += rowStr + "\r\n";
+            });
+
+            var encodedUri = encodeURI(csvContent);
+            var link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // روابط الشواهد
+        function saveGlobalEvidence() {
+            const link = document.getElementById('global-evidence-link').value;
+            localStorage.setItem('athar_evidence_link', link);
+            globalEvidenceLink = link;
+        }
+
+        function openGlobalEvidence() {
+            if(globalEvidenceLink) {
+                window.open(globalEvidenceLink, '_blank');
+            } else {
+                alert('الرجاء إدخال رابط المجلد أولاً وحفظه');
+            }
+        }
+
+        // Modal Controls
+        function openStudentModal() { document.getElementById('studentModal').style.display = 'block'; }
+        function closeStudentModal() { document.getElementById('studentModal').style.display = 'none'; }
+        
+        // لوحة التحكم وصلاحيات المشرف
+        function openAdminPrompt() {
+            const password = prompt('الرجاء إدخال كلمة المرور للوصول إلى لوحة التحكم:');
+            if(password === 'Ayman@2580') {
+                document.getElementById('adminModal').style.display = 'block';
+            } else if(password !== null) {
+                alert('كلمة المرور غير صحيحة!');
+            }
+        }
+        function closeAdminModal() { document.getElementById('adminModal').style.display = 'none'; }
+
+        function resetPlatformData() {
+            if(confirm('تحذير خطير جداً: هل أنت متأكد من رغبتك في حذف جميع السجلات والتفعيلات بشكل نهائي لتبدأ عاماً جديداً؟\n\n(ملاحظة: هذا الإجراء لا يمكن التراجع عنه)')) {
+                localStorage.removeItem('athar_activations');
+                localStorage.removeItem('athar_students');
+                localStorage.removeItem('athar_evidence_link');
+                alert('تم تصفير المنصة بالكامل بنجاح. سيتم الآن تحديث الصفحة.');
+                window.location.reload();
+            }
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('studentModal')) {
+                closeStudentModal();
+            }
+            if (event.target == document.getElementById('adminModal')) {
+                closeAdminModal();
+            }
+        }
+    </script>
+
+    <!-- Modal لوحة التحكم -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="close" onclick="closeAdminModal()">&times;</span>
+            <h2 style="color: var(--primary-color); margin-bottom: 20px;">⚙️ لوحة تحكم المنصة</h2>
+            <p style="color: #666; margin-bottom: 20px;">هذه اللوحة مخصصة لإدارة المنصة بشكل عام وتجهيزها للعام الجديد.</p>
+            
+            <div style="background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: right; border: 1px solid #ffeeba;">
+                <h4 style="margin-bottom: 10px;">إرشادات إضافة خطة العام الجديد:</h4>
+                <p>لتحديث المنصة بخطة العام الجديد (برامج جديدة، أسابيع وتواريخ جديدة)، يجب عليك فتح ملف الكود <code>index.html</code> باستخدام أي محرر نصوص، والبحث عن مصفوفتي <code>programsS1</code> و <code>programsS2</code> وتغيير بياناتهما بالخطة الجديدة، ثم العودة إلى هنا والضغط على زر تصفير المنصة بالأسفل لمسح السجلات القديمة.</p>
+            </div>
+
+            <button class="btn btn-primary" style="background-color: #dc3545; border: none; width: 100%; padding: 15px; font-size: 1.1rem; font-weight: bold;" onclick="resetPlatformData()">🗑️ مسح جميع التفعيلات والسجلات وبدء عام جديد</button>
+        </div>
+    </div>
+</body>
+</html>
